@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factory for Golf | Premium Golf Caps</title>
+<meta name="description" content="Premium performance golf caps from Factory for Golf. Laser-perforated, rope-detailed and built for the course and the clubhouse.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="over">
+<main>
+<section class="split">
+  <a class="pane" href="product.html?p=the-rope-cap-stone">
+    <img src="assets/img/hero-left.jpg" alt="Factory for Golf Rope Cap in Stone">
+    <div class="cap"><span class="u">New Season</span><h1>Built for<br>the Course</h1><span class="btn light">Shop the Rope Cap</span></div>
+  </a>
+  <a class="pane" href="shop.html">
+    <img src="assets/img/hero-right.jpg" alt="Factory for Golf Rope Cap in White">
+    <div class="cap"><span class="u">The Collection</span><h2>Made for<br>the Clubhouse</h2><span class="btn light">Shop All</span></div>
+  </a>
+</section>
+
+<section class="usps">
+  <div><span class="u">Premium Performance Fabric</span><p>Lightweight, structured and made to last.</p></div>
+  <div><span class="u">Laser-Perforated Panels</span><p>Breathable from first tee to 18th green.</p></div>
+  <div><span class="u">Raised FG Embroidery</span><p>Our flag mark, stitched with detail.</p></div>
+  <div><span class="u">One Size, Adjustable</span><p>Snapback fit for every golfer.</p></div>
+</section>
+
+<section class="sec">
+  <div class="sec-hd"><h2>The Collection</h2><a href="shop.html" class="u ul">Shop All</a></div>
+  <div class="rail" data-rail></div>
+</section>
+
+<section class="tiles">
+  <a class="tile" href="shop.html?c=rope"><img src="assets/img/studio-rope-detail-white.jpg" alt=""><span>Rope Caps</span></a>
+  <a class="tile" href="shop.html?c=trucker"><img src="assets/img/studio-trucker-black.jpg" alt=""><span>Truckers</span></a>
+  <a class="tile" href="shop.html?c=limited"><img src="assets/img/studio-camo-cap.jpg" alt=""><span>Limited Editions</span></a>
+</section>
+
+<section class="sec">
+  <div class="band">
+    <img src="assets/img/detail-perforation.jpg" alt="Laser-perforated rear panels on two Factory for Golf caps">
+    <div class="txt"><span class="u">Our Story</span><h2>Golf, Made<br>Properly.</h2>
+      <p>Factory for Golf started with a simple idea: the cap is the one piece every golfer wears every round, so it should be made properly. Premium fabrics, considered detail and a mark worth wearing.</p>
+      <a class="btn ghost" href="story.html" style="align-self:flex-start">Read Our Story</a></div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="txt"><span class="u">Wholesale</span><h2>Stock Factory<br>for Golf</h2>
+    <p>We partner with pro shops, golf clubs and independent retailers. Apply for a wholesale account for trade pricing, custom club orders and point-of-sale support.</p>
+    <a class="btn light" href="wholesale.html" style="align-self:flex-start">Wholesale Enquiries</a></div>
+  <img src="assets/img/real-pair-front.jpg" alt="Factory for Golf caps in Stone and White">
+</section>
+</main>
+<script src="assets/products.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.querySelector('[data-rail]').innerHTML = FG.P.map(FG.card).join('');
+FG.afterRender();
+</script>
+</body>
+</html>

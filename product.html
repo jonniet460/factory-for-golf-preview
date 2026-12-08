@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cap | Factory for Golf</title>
+<meta name="description" content="Factory for Golf premium golf cap.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="">
+<main>
+<div class="crumbs u" data-crumbs></div>
+<section class="pdp">
+  <div class="gallery" data-gallery></div>
+  <div class="info">
+    <div><h1 data-name></h1><div class="u" data-colour style="color:var(--muted);margin-top:6px"></div></div>
+    <div class="price" data-price></div>
+    <div><div class="u" style="margin-bottom:10px">Other styles</div><div class="swatches" data-sw></div></div>
+    <div><div class="u" style="margin-bottom:10px">Size</div><span class="size-pill u">One Size · Adjustable Snapback</span></div>
+    <div style="display:grid;grid-template-columns:1fr 52px;gap:8px"><button class="btn block" data-addbtn>Add to Bag</button><button class="btn ghost" data-wishbtn aria-label="Wishlist" style="padding:0"></button></div>
+    <p class="u" style="color:var(--muted)">Free UK delivery over £50 · 30-day returns</p>
+    <div>
+      <details class="acc" open><summary class="u">Description</summary><p data-desc></p></details>
+      <details class="acc"><summary class="u">Details & Fit</summary><ul><li>Five-panel structured crown, curved peak</li><li>Laser-perforated side and rear panels</li><li>Lightweight water-resistant performance fabric</li><li>Raised FG flag embroidery</li><li>One size, adjustable snapback closure</li></ul></details>
+      <details class="acc"><summary class="u">Care</summary><p>Spot clean with a damp cloth. Do not machine wash, tumble dry or bleach. Air dry on a rounded surface to keep its shape.</p></details>
+      <details class="acc"><summary class="u">Delivery & Returns</summary><p>UK standard delivery 2–4 working days. Free over £50. Unworn caps can be returned within 30 days. <a href="delivery.html" class="ul" style="text-decoration:underline">Delivery</a> · <a href="returns.html" style="text-decoration:underline">Returns</a></p></details>
+    </div>
+  </div>
+</section>
+<section class="sec">
+  <div class="sec-hd"><h2>You May Also Like</h2><a class="u ul" href="shop.html">Shop All</a></div>
+  <div class="rail" data-also></div>
+</section>
+<section class="sec" data-rv-wrap style="padding-top:0;display:none">
+  <div class="sec-hd"><h2>Recently Viewed</h2></div>
+  <div class="rail" data-rv></div>
+</section>
+</main>
+<script src="assets/products.js"></script>
+<script src="assets/site.js"></script>
+<script>
+const h = new URLSearchParams(location.search).get('p');
+const p = FG.byHandle(h) || FG.P[0];
+document.title = `${p.name} – ${p.colour} | Factory for Golf`;
+document.querySelector('[data-crumbs]').innerHTML = `<a class="ul" href="index.html">Home</a> / <a class="ul" href="shop.html">Shop</a> / ${p.name}`;
+document.querySelector('[data-gallery]').innerHTML = p.images.map((i,n)=>`<img src="${FG.IMG+i}" alt="${p.name} ${p.colour} view ${n+1}">`).join('');
+document.querySelector('[data-name]').textContent = p.name;
+document.querySelector('[data-colour]').textContent = p.colour;
+document.querySelector('[data-price]').textContent = FG.gbp(p.price);
+document.querySelector('[data-desc]').textContent = p.desc;
+document.querySelector('[data-sw]').innerHTML = FG.P.slice(0,8).map(x=>`<a href="product.html?p=${x.handle}" class="${x===p?'on':''}" title="${x.name} – ${x.colour}"><img src="${FG.IMG+x.images[0]}" alt=""></a>`).join('');
+const add = document.querySelector('[data-addbtn]'); add.dataset.add = p.handle;
+const w = document.querySelector('[data-wishbtn]'); w.dataset.wish = p.handle; w.innerHTML = FG.ICON.heart; w.querySelector('svg').style.width='20px';
+document.querySelector('[data-also]').innerHTML = FG.P.filter(x=>x!==p && (x.collection===p.collection)).concat(FG.P.filter(x=>x!==p && x.collection!==p.collection)).slice(0,8).map(FG.card).join('');
+let rv = JSON.parse(localStorage.getItem('fg_rv')||'[]').filter(x=>x!==p.handle);
+if(rv.length){ document.querySelector('[data-rv-wrap]').style.display=''; document.querySelector('[data-rv]').innerHTML = rv.map(FG.byHandle).filter(Boolean).map(FG.card).join(''); }
+localStorage.setItem('fg_rv', JSON.stringify([p.handle,...rv].slice(0,8)));
+FG.afterRender();
+</script>
+</body>
+</html>

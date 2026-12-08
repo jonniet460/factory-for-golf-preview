@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop All Caps | Factory for Golf</title>
+<meta name="description" content="Browse the full Factory for Golf cap collection.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="">
+<main>
+<div class="coll-hd"><span class="u" style="color:var(--muted)"><a href="index.html" class="ul">Home</a> / Shop</span><h1 data-title>Shop All</h1></div>
+<div class="toolbar">
+  <div class="chips u" data-chips></div>
+  <label class="u">Sort <select data-sort><option value="feat">Featured</option><option value="lo">Price: Low–High</option><option value="hi">Price: High–Low</option><option value="az">A–Z</option></select></label>
+</div>
+<div class="grid" data-grid></div>
+<p class="u" data-count style="padding:28px var(--pad) 72px;color:var(--muted)"></p>
+</main>
+<script src="assets/products.js"></script>
+<script src="assets/site.js"></script>
+<script>
+const q = new URLSearchParams(location.search); let col = q.get('c') || 'all';
+const chips = document.querySelector('[data-chips]'), grid = document.querySelector('[data-grid]'), sort = document.querySelector('[data-sort]');
+function draw(){
+  chips.innerHTML = Object.entries(FG_COLLECTIONS).map(([k,v])=>`<button data-c="${k}" class="${k===col?'on':''}">${v}</button>`).join('');
+  document.querySelector('[data-title]').textContent = FG_COLLECTIONS[col] || 'Shop All';
+  let L = FG.P.filter(p => col==='all' || p.collection===col);
+  const s = sort.value;
+  if(s==='lo') L=[...L].sort((a,b)=>a.price-b.price); if(s==='hi') L=[...L].sort((a,b)=>b.price-a.price); if(s==='az') L=[...L].sort((a,b)=>a.name.localeCompare(b.name));
+  grid.innerHTML = L.map(FG.card).join('');
+  document.querySelector('[data-count]').textContent = L.length + ' products';
+  FG.afterRender();
+}
+chips.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if(!b) return; col = b.dataset.c; history.replaceState(null,'', col==='all'?'shop.html':'shop.html?c='+col); draw(); });
+sort.addEventListener('change', draw); draw();
+</script>
+</body>
+</html>
