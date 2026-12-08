@@ -79,6 +79,7 @@
     <div class="base u"><span>© ${new Date().getFullYear()} Factory for Golf</span><div class="social"><a class="ul" href="#">Instagram</a><a class="ul" href="#">TikTok</a></div><span>GBP £ · United Kingdom</span></div>
   </footer>`);
 
+  document.documentElement.classList.add("fg-booted");
   /* ---------- loader + top bar ---------- */
   const hideLoader = () => $("#loader").classList.add("done");
   if (sessionStorage.getItem("fg_seen")) hideLoader(); else { sessionStorage.setItem("fg_seen", 1); window.addEventListener("load", () => setTimeout(hideLoader, 500)); setTimeout(hideLoader, 2500); }

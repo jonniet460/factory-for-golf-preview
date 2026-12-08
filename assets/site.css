@@ -19,6 +19,8 @@ input,select,textarea{font:inherit;color:inherit}
 #loader{position:fixed;inset:0;z-index:200;background:var(--ink);display:grid;place-items:center;transition:opacity .6s ease .2s,visibility .6s ease .2s}
 #loader svg{width:92px;color:#fff;animation:pulse 1.2s ease-in-out infinite}
 #loader.done{opacity:0;visibility:hidden}
+html.fg-seen #loader{display:none}
+html:not(.fg-seen):not(.fg-booted) body::before{content:"";position:fixed;inset:0;z-index:199;background:var(--ink)}
 @keyframes pulse{0%,100%{opacity:.35;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}
 
 /* top bar */
