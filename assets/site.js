@@ -143,15 +143,29 @@
   window.FG.toast = toast;
   $("[data-news]").addEventListener("submit", e => { e.preventDefault(); e.target.reset(); toast("You're on the list"); });
 
+  /* ---------- stock (optional per product: stock, low, restock "YYYY-MM-DD", restockNote) ---------- */
+  const tracked = p => typeof p.stock === "number";
+  const soldOut = p => tracked(p) && p.stock <= 0;
+  const isLow = p => tracked(p) && p.stock > 0 && p.stock <= (p.low ?? 5);
+  function stockMsg(p) {
+    if (!tracked(p)) return "";
+    if (!soldOut(p)) return isLow(p) ? `Only ${p.stock} left` : "";
+    if (p.restockNote) return p.restockNote;
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(p.restock || "") ? new Date(p.restock + "T12:00:00Z") : null;
+    if (d && d.getTime() > Date.now() - 864e5) return "Back in stock " + d.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+    return "More coming soon";
+  }
+  Object.assign(window.FG, { soldOut, isLow, stockMsg });
+
   /* ---------- product card (shared) ---------- */
   window.FG.card = p => `<div class="card">
     <a href="product.html?p=${p.handle}" class="img">
       <img src="${IMG + p.images[0]}" alt="${p.name}, ${p.colour}" loading="lazy">${p.images[1] ? `<img class="alt" src="${IMG + p.images[1]}" alt="" loading="lazy">` : ""}
     </a>
-    ${p.badge ? `<span class="badge u">${p.badge}</span>` : ""}
+    ${soldOut(p) ? `<span class="badge u">Sold out</span>` : isLow(p) ? `<span class="badge u low">${stockMsg(p)}</span>` : p.badge ? `<span class="badge u">${p.badge}</span>` : ""}
     <button class="wish" data-wish="${p.handle}" aria-label="Wishlist">${ICON.heart}</button>
-    <button class="qa btn light" data-add="${p.handle}">Quick Add</button>
-    <a href="product.html?p=${p.handle}" class="meta"><span>${p.name}<small>${p.colour}</small></span><span>${gbp(p.price)}</span></a>
+    ${soldOut(p) ? "" : `<button class="qa btn light" data-add="${p.handle}">Quick Add</button>`}
+    <a href="product.html?p=${p.handle}" class="meta"><span>${p.name}${soldOut(p) ? `<small class="stock-note">${stockMsg(p)}</small>` : ""}<small>${p.colour}</small></span><span>${gbp(p.price)}</span></a>
   </div>`;
   window.FG.afterRender = syncWishBtns;
 

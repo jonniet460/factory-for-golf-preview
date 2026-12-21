@@ -113,6 +113,13 @@ a.ul:hover{background-size:100% 1px}
 .card:hover .img img.alt{opacity:1}
 .card:hover .img img:first-child{transform:scale(1.03)}
 .card .badge{position:absolute;top:10px;left:10px;background:#fff;padding:3px 7px;z-index:2}
+.card .badge.low{background:#a4361b;color:#fff}
+.card .meta .stock-note{display:block;color:#a4361b;margin:0 0 2px}
+.stock-low{color:#a4361b;display:flex;align-items:center;gap:8px}.stock-low i{width:7px;height:7px;border-radius:50%;background:#a4361b;animation:fgpulse 1.6s infinite}
+@keyframes fgpulse{50%{opacity:.25}}
+.restock{display:grid;gap:10px;background:var(--stone);padding:16px}
+.restock-form{display:grid;grid-template-columns:1fr auto;gap:8px}.restock-form input{border:1px solid #cfcfcf;padding:13px 14px;background:#fff;min-width:0}
+@media(max-width:520px){.restock-form{grid-template-columns:1fr}}
 .card .wish{position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;display:grid;place-items:center}
 .card .wish svg{width:18px}
 .card .wish.on svg{fill:currentColor}

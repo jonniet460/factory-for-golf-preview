@@ -1,5 +1,10 @@
 /* Factory for Golf: product catalogue.
-   PRICES ARE PLACEHOLDERS: confirm with the client before launch. */
+   PRICES ARE PLACEHOLDERS: confirm with the client before launch.
+   Stock (optional, leave out until real numbers are known):
+     stock: 12          units left ("Only N left" shows at or below `low`, "Sold out" at 0)
+     low: 5             low-stock threshold (default 5)
+     restock: "2027-02-14"            next delivery date -> "Back in stock 14 February"
+     restockNote: "Next batch lands mid-February"   overrides the sold-out line */
 window.FG_PRODUCTS = [
   { handle: "the-rope-cap-stone", name: "The Rope Cap", colour: "Stone", price: 38, badge: "New", collection: "rope",
     images: ["studio-the-rope-cap-stone.jpg", "real-khaki-rope.jpg", "real-pair-front.jpg", "real-pair-back.jpg"],

@@ -21,6 +21,7 @@
     <div class="price" data-price></div>
     <div><div class="u" style="margin-bottom:10px">Other styles</div><div class="swatches" data-sw></div></div>
     <div><div class="u" style="margin-bottom:10px">Size</div><span class="size-pill u">One Size · Adjustable Snapback</span></div>
+    <div data-stock></div>
     <div style="display:grid;grid-template-columns:1fr 52px;gap:8px"><button class="btn block" data-addbtn>Add to Bag</button><button class="btn ghost" data-wishbtn aria-label="Wishlist" style="padding:0"></button></div>
     <p class="u" style="color:var(--muted)">Free UK delivery over £50 · 30-day returns</p>
     <div>
@@ -54,6 +55,12 @@ document.querySelector('[data-price]').textContent = FG.gbp(p.price);
 document.querySelector('[data-desc]').textContent = p.desc;
 document.querySelector('[data-sw]').innerHTML = FG.P.slice(0,8).map(x=>`<a href="product.html?p=${x.handle}" class="${x===p?'on':''}" title="${x.name} – ${x.colour}"><img src="${FG.IMG+x.images[0]}" alt=""></a>`).join('');
 const add = document.querySelector('[data-addbtn]'); add.dataset.add = p.handle;
+const st = document.querySelector('[data-stock]');
+if (FG.soldOut(p)) {
+  add.removeAttribute('data-add'); add.disabled = true; add.textContent = 'Sold Out';
+  st.innerHTML = `<div class="restock"><p class="u"><b>Sold out</b> · ${FG.stockMsg(p)}</p><form class="restock-form"><input type="email" name="email" required aria-label="Your email" placeholder="Your email"><button class="btn" type="submit">Email me when it's back</button></form></div>`;
+  st.querySelector('form').onsubmit = e => { e.preventDefault(); e.target.hidden = true; FG.toast("We'll email you when it's back"); };
+} else if (FG.isLow(p)) st.innerHTML = `<p class="u stock-low"><i></i>${FG.stockMsg(p)}</p>`;
 const w = document.querySelector('[data-wishbtn]'); w.dataset.wish = p.handle; w.innerHTML = FG.ICON.heart; w.querySelector('svg').style.width='20px';
 document.querySelector('[data-also]').innerHTML = FG.P.filter(x=>x!==p && (x.collection===p.collection)).concat(FG.P.filter(x=>x!==p && x.collection!==p.collection)).slice(0,8).map(FG.card).join('');
 let rv = JSON.parse(localStorage.getItem('fg_rv')||'[]').filter(x=>x!==p.handle);
