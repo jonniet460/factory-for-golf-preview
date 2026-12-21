@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<script>try{if(sessionStorage.getItem("fg_seen"))document.documentElement.classList.add("fg-seen")}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout | Factory for Golf</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.co{max-width:1120px;margin:0 auto;padding:clamp(32px,5vw,64px) var(--pad);display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,72px);align-items:start}
+.co h1{font:500 clamp(28px,3.6vw,44px)/1.05 var(--ui);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:22px}
+.co h2{font:500 15px/1.2 var(--ui);text-transform:uppercase;letter-spacing:.04em;margin:26px 0 12px}
+.co .sum{background:var(--stone);padding:clamp(18px,3vw,30px);position:sticky;top:90px;display:grid;gap:14px}
+.co .li{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;font-size:14px}
+.co .li img{width:64px;height:80px;object-fit:cover;background:#fff}
+.co .li small{color:var(--muted);display:block}
+.co .lines{display:grid;gap:8px;font-size:14px;border-top:1px solid #cfc8bb;padding-top:14px}
+.co .lines>div{display:flex;justify-content:space-between;gap:16px}
+.co .lines .tot{border-top:1px solid var(--ink);padding-top:12px;margin-top:4px;font-weight:600;font-size:17px}
+.co .ship{display:grid;gap:8px}
+.co .ship label{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #cfcfcf;padding:14px;cursor:pointer;background:#fff;font-size:14px}
+.co .ship label:has(input:checked){border-color:var(--ink);outline:1px solid var(--ink)}
+.co .ship input{width:auto;margin-right:10px;accent-color:var(--ink)}
+.co>*{min-width:0}
+.co .code{display:flex;gap:8px}.co .code input{flex:1;min-width:0}.co .code .btn{flex:none;padding-left:18px;padding-right:18px}
+.co .msg{font-size:13px;min-height:18px}
+.co .msg.bad{color:#8a1c1c}.co .msg.good{color:#2d6a3e}
+.co .secure{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:4px}
+.co .pay{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.co .pay span{border:1px solid #cfcfcf;padding:4px 8px;font-size:11px;background:#fff;letter-spacing:.04em}
+.done{max-width:760px;margin:0 auto;padding:clamp(40px,6vw,80px) var(--pad);display:grid;gap:16px}
+.done h1{font:500 clamp(30px,4vw,48px)/1.05 var(--ui);text-transform:uppercase;letter-spacing:-.02em}
+.done .box{border:1px solid var(--line);padding:clamp(16px,3vw,28px);display:grid;gap:12px}
+.pv{background:#fff6e0;border:1px solid #e9d39a;padding:12px 14px;font-size:13px}
+@media(max-width:860px){.co{grid-template-columns:1fr}.co .sum{position:static;order:-1}}
+</style>
+</head>
+<body class="">
+<main id="co-root"></main>
+<script src="assets/products.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  /* Same rules as the real store (lib/settings.js): free UK Standard over £50, WELCOME10 = 10% off. */
+  const FREE_SHIP = 50;
+  const RATES = [
+    { id: "uk-standard", label: "UK Standard (2–4 working days)", country: "GB", price: 3.95, free: true },
+    { id: "uk-express", label: "UK Express (next working day)", country: "GB", price: 6.95, free: false },
+    { id: "ie-standard", label: "Ireland (3–6 working days)", country: "IE", price: 8.95, free: false }
+  ];
+  const CODES = { WELCOME10: { pct: 10, label: "10% off your first order" } };
+  const IMG = "assets/img/";
+  const gbp = n => "£" + n.toFixed(2);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const by = h => (window.FG_PRODUCTS || []).find(p => p.handle === h);
+  const root = document.getElementById("co-root");
+  let cart = []; try { cart = JSON.parse(localStorage.getItem("fg_cart")) || []; } catch (e) {}
+  cart = cart.filter(i => by(i.h));
+  let country = "GB", shipId = "uk-standard", code = null;
+
+  if (!cart.length) {
+    root.innerHTML = `<div class="done"><h1>Your bag is empty</h1><p>Add a cap to your bag to check out.</p><p><a class="btn" href="shop.html">Shop All</a></p></div>`;
+    return;
+  }
+
+  function totals() {
+    const sub = cart.reduce((a, i) => a + by(i.h).price * i.q, 0);
+    const disc = code ? Math.round(sub * CODES[code].pct) / 100 : 0;
+    const opts = RATES.filter(r => r.country === country).map(r => ({ ...r, cost: r.free && sub - disc >= FREE_SHIP ? 0 : r.price }));
+    if (!opts.find(o => o.id === shipId)) shipId = opts[0].id;
+    const ship = opts.find(o => o.id === shipId);
+    return { sub, disc, opts, ship, total: sub - disc + ship.cost };
+  }
+
+  function render() {
+    const t = totals();
+    root.innerHTML = `
+<div class="co">
+  <form class="f" id="co-form" novalidate>
+    <h1>Checkout</h1>
+    <div class="pv"><b>Preview site.</b> This page works exactly like the live shop's checkout. On the live site the last step takes card payment securely through Stripe (cards, Apple Pay, Google Pay). This preview takes no money.</div>
+    <h2>Contact</h2>
+    <div class="row"><label class="u">Email<input type="email" name="email" required autocomplete="email"></label><label class="u">Phone (optional)<input name="phone" autocomplete="tel"></label></div>
+    <h2>Delivery address</h2>
+    <label class="u">Country<select name="country" id="co-country"><option value="GB"${country === "GB" ? " selected" : ""}>United Kingdom</option><option value="IE"${country === "IE" ? " selected" : ""}>Ireland</option></select></label>
+    <label class="u">Full name<input name="name" required autocomplete="name"></label>
+    <label class="u">Address line 1<input name="line1" required autocomplete="address-line1"></label>
+    <label class="u">Address line 2 (optional)<input name="line2" autocomplete="address-line2"></label>
+    <div class="row"><label class="u">Town / city<input name="city" required autocomplete="address-level2"></label><label class="u">${country === "IE" ? "Eircode" : "Postcode"}<input name="postcode" required autocomplete="postal-code"></label></div>
+    <h2>Delivery method</h2>
+    <div class="ship">${t.opts.map(o => `<label><span><input type="radio" name="ship" value="${o.id}"${o.id === shipId ? " checked" : ""}>${o.label}</span><b>${o.cost ? gbp(o.cost) : "Free"}</b></label>`).join("")}</div>
+    <h2>Payment</h2>
+    <button class="btn block" type="submit">Pay ${gbp(t.total)}</button>
+    <div class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Stripe. Card details never touch our servers.</div>
+    <div class="pay"><span>VISA</span><span>MASTERCARD</span><span>AMEX</span><span>APPLE PAY</span><span>GOOGLE PAY</span></div>
+    <div class="msg bad" id="co-err"></div>
+  </form>
+  <aside class="sum">
+    ${cart.map(i => { const p = by(i.h); return `<div class="li"><img src="${IMG + p.images[0]}" alt=""><div><span class="u">${esc(p.name)}</span><small>${esc(p.colour)} · Qty ${i.q}</small></div><div>${gbp(p.price * i.q)}</div></div>`; }).join("")}
+    <div class="code"><input id="co-code" placeholder="Discount or gift card code" value="${code || ""}" aria-label="Discount code"><button class="btn" type="button" id="co-apply">Apply</button></div>
+    <div class="msg ${code ? "good" : ""}" id="co-code-msg">${code ? esc(CODES[code].label) : ""}</div>
+    <div class="lines">
+      <div><span>Subtotal</span><span>${gbp(t.sub)}</span></div>
+      ${t.disc ? `<div><span>Discount (${code})</span><span>−${gbp(t.disc)}</span></div>` : ""}
+      <div><span>Delivery</span><span>${t.ship.cost ? gbp(t.ship.cost) : "Free"}</span></div>
+      <div class="tot"><span>Total</span><span>GBP ${gbp(t.total)}</span></div>
+    </div>
+  </aside>
+</div>`;
+    document.getElementById("co-country").onchange = e => { keep(); country = e.target.value; render(); restore(); };
+    document.querySelectorAll("[name=ship]").forEach(r => r.onchange = () => { keep(); shipId = r.value; render(); restore(); });
+    document.getElementById("co-apply").onclick = () => {
+      keep();
+      const v = document.getElementById("co-code").value.trim().toUpperCase();
+      if (!v) { code = null; render(); restore(); return; }
+      if (CODES[v]) { code = v; render(); restore(); }
+      else { const m = document.getElementById("co-code-msg"); m.className = "msg bad"; m.textContent = "That code isn't valid."; }
+    };
+    document.getElementById("co-form").onsubmit = submit;
+  }
+
+  let saved = {};
+  function keep() { const f = document.getElementById("co-form"); if (!f) return; saved = Object.fromEntries(new FormData(f)); }
+  function restore() { const f = document.getElementById("co-form"); for (const [k, v] of Object.entries(saved)) { const el = f.elements[k]; if (el && el.type !== "radio" && k !== "country") el.value = v; } }
+
+  function submit(e) {
+    e.preventDefault();
+    const f = e.target, err = document.getElementById("co-err");
+    const bad = [...f.querySelectorAll("[required]")].find(i => !i.value.trim() || (i.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value)));
+    if (bad) { err.textContent = "Please fill in " + bad.closest("label").childNodes[0].textContent.toLowerCase() + "."; bad.focus(); return; }
+    const d = Object.fromEntries(new FormData(f)), t = totals();
+    const num = "FG" + String(Date.now()).slice(-6);
+    localStorage.removeItem("fg_cart");
+    root.innerHTML = `
+<div class="done">
+  <span class="u" style="color:var(--muted)">Order ${num}</span>
+  <h1>Thank you, ${esc(d.name.split(" ")[0])}</h1>
+  <p>Your order is confirmed and a receipt is on its way to <b>${esc(d.email)}</b>. We'll email tracking as soon as it ships.</p>
+  <div class="pv">Preview site: no payment was taken and no order was placed. On the live site this is where the paid order lands in the shop dashboard.</div>
+  <div class="box">
+    ${cart.map(i => { const p = by(i.h); return `<div class="li" style="display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center"><img src="${IMG + p.images[0]}" alt="" style="width:64px;height:80px;object-fit:cover"><div><span class="u">${esc(p.name)}</span><div style="color:var(--muted);font-size:12px">${esc(p.colour)} · Qty ${i.q}</div></div><div>${gbp(p.price * i.q)}</div></div>`; }).join("")}
+    <div class="sum-lines" style="display:grid;gap:8px;font-size:14px">
+      <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>${gbp(t.sub)}</span></div>
+      ${t.disc ? `<div style="display:flex;justify-content:space-between"><span>Discount (${code})</span><span>−${gbp(t.disc)}</span></div>` : ""}
+      <div style="display:flex;justify-content:space-between"><span>${t.ship.label}</span><span>${t.ship.cost ? gbp(t.ship.cost) : "Free"}</span></div>
+      <div style="display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding-top:12px;font-weight:600;font-size:16px"><span>Total</span><span>${gbp(t.total)}</span></div>
+    </div>
+    <p style="font-size:14px">Delivering to ${esc(d.name)}, ${esc(d.line1)}${d.line2 ? ", " + esc(d.line2) : ""}, ${esc(d.city)}, ${esc(d.postcode.toUpperCase())}</p>
+  </div>
+  <p><a class="btn" href="shop.html">Continue Shopping</a></p>
+</div>`;
+    window.scrollTo(0, 0);
+    document.querySelectorAll("[data-cart-count]").forEach(el => el.textContent = 0);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

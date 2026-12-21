@@ -127,7 +127,7 @@
     bd.innerHTML = `<p class="u" style="margin-bottom:8px">${left ? `You're ${gbp(left)} away from free UK delivery` : "You've unlocked free UK delivery"}</p><div class="ship-bar" style="margin-bottom:22px"><i style="width:${Math.min(100, sub / FREE_SHIP * 100)}%"></i></div>` +
       cart.map(i => { const p = byHandle(i.h); if (!p) return ""; return `<div class="line-item"><a href="product.html?p=${p.handle}"><img src="${IMG + p.images[0]}" alt=""></a><div><a href="product.html?p=${p.handle}" class="u">${p.name}</a><div style="color:var(--muted);font-size:12px">${p.colour} · One Size</div><div class="qty"><button data-qty="${p.handle}|-1" aria-label="Decrease">−</button><span>${i.q}</span><button data-qty="${p.handle}|1" aria-label="Increase">+</button></div></div><div style="text-align:right">${gbp(p.price * i.q)}<br><button class="u ul" data-rm="${p.handle}" style="margin-top:28px;color:var(--muted)">Remove</button></div></div>`; }).join("");
     ft.innerHTML = `<div style="display:flex;justify-content:space-between" class="u"><span>Subtotal</span><span>${gbp(sub)}</span></div><small style="color:var(--muted)">Shipping & discount codes calculated at checkout.</small><button class="btn block" data-checkout>Checkout</button>`;
-    $("[data-checkout]", ft).onclick = () => toast("Checkout connects when the store goes live on Shopify");
+    $("[data-checkout]", ft).onclick = () => { location.href = "checkout.html"; };
   }
 
   /* ---------- wishlist ---------- */
