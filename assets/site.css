@@ -155,8 +155,9 @@ a.ul:hover{background-size:100% 1px}
 .pdp{display:grid;grid-template-columns:1.35fr 1fr;gap:0;border-bottom:1px solid var(--line)}
 .pdp .gallery{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
 .pdp .gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--stone)}
-.pdp .gallery img:last-child:nth-child(odd){grid-column:span 2;aspect-ratio:16/9}
-.pdp .gallery img:only-child{grid-column:span 2;aspect-ratio:1/1}
+.pdp .gallery img:last-child:nth-child(odd):not(:only-child){grid-column:span 2;aspect-ratio:16/9}
+.pdp .gallery:has(img:only-child){display:block;background:none}
+.pdp .gallery img:only-child{display:block;aspect-ratio:auto;width:100%;height:auto;object-fit:contain}
 .pdp .info{position:sticky;top:var(--head);align-self:start;padding:clamp(24px,4vw,56px);display:grid;gap:22px}
 .pdp h1{font:500 26px/1.1 var(--ui);text-transform:uppercase;letter-spacing:-.01em}
 .pdp .price{font-size:16px}
