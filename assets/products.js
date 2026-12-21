@@ -28,7 +28,7 @@ window.FG_PRODUCTS = [
     desc: "White mesh-back with a circular FG badge on the front panel." },
   { handle: "skyline-black", name: "Skyline Cap", colour: "Black / Gold", price: 40, badge: "Limited", collection: "limited", images: ["studio-skyline-black.jpg"],
     desc: "Black mesh-back with a fine gold skyline stitched above the FG mark. Limited run." },
-  { handle: "side-tag-khaki", name: "Side Tag Cap", colour: "Khaki", price: 35, collection: "core", images: ["studio-side-tag-khaki.jpg"],
+  { handle: "side-tag-khaki", name: "Side Tag Cap", colour: "Khaki", price: 35, collection: "core", images: ["studio-side-tag-khaki.jpg?v=2"],
     desc: "A clean khaki front with a discreet woven FG tag on the side panel. Understated by design." },
   { handle: "sport-edition-black", name: "Sport Edition", colour: "Black / White", price: 36, collection: "core", images: ["studio-sport-edition-black.jpg"],
     desc: "Black performance crown, white FG embroidery and a white piped peak, built for competition days." },
