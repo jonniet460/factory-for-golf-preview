@@ -27,7 +27,7 @@ html:not(.fg-seen):not(.fg-booted) body::before{content:"";position:fixed;inset:
 .topbar{height:var(--bar);background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .topbar .msgs{position:relative;height:16px;width:100%;text-align:center}
 .topbar .msgs span{position:absolute;inset:0;opacity:0;transition:opacity .5s}
-.topbar .msgs span.on{opacity:1}
+.topbar .msgs span.on{opacity:1;transition-delay:.5s}
 
 /* header */
 header.site{position:sticky;top:0;z-index:50;height:var(--head);background:var(--paper);border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--pad);transition:background .3s,color .3s,border-color .3s}
@@ -245,7 +245,12 @@ footer.site .big{margin-top:48px;width:100%;color:#fff}
 @media (max-width:760px){
   :root{--head:56px}
   header.site nav.main>*{display:none!important}
-  .burger{display:block}
+  .burger{display:grid;place-items:center;position:absolute;left:calc(var(--pad) - 10px);top:50%;transform:translateY(-50%);width:44px;height:44px}
+  header.site .icons{gap:4px}
+  header.site .icons>button:not(.burger){min-width:44px;min-height:44px;justify-content:center}
+  .mmenu .close,.sheet .hd button{min-width:44px;min-height:44px;display:grid;place-items:center}
+  .card .wish{width:44px;height:44px;top:2px;right:2px}
+  input,select,textarea{font-size:16px!important}
   header.site .logo b{display:none}
   header.site .icons .hide-m{display:none}
   .split{grid-template-columns:1fr;grid-template-rows:1fr 1fr;height:auto;min-height:0}
